@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-03-faster-long-flights",
+    "version": "0.80.1",
+    "date": "2026-12-03",
+    "level": "minor",
+    "notes": [
+      "Long flights keep speeding up: after 40,000 km the plane goes faster and faster, up to much higher speeds than before."
+    ]
+  },
+  {
     "id": "2026-11-26-autopilot-skills",
     "version": "0.80.0",
     "date": "2026-11-26",

@@ -785,6 +785,8 @@ export const RULES = {
       this.speed = this.school ? WORLD.startSpeed : Math.min(WORLD.maxSpeed, WORLD.startSpeed + WORLD.speedGain * (this.elapsed - (this.warmTime || 0)));
       const S2 = WORLD.speed2;   // (2026-11-18) past maxSpeed, a slow rise by distance
       if (S2 && !this.school && this.distancePx > S2.from) this.speed = Math.max(this.speed, WORLD.maxSpeed + (S2.top - WORLD.maxSpeed) * Math.min(1, (this.distancePx - S2.from) / (S2.to - S2.from)));
+      const S3 = WORLD.speed3;   // (2026-12-03) then on to a higher top, so no flight lasts for ever
+      if (S2 && S3 && !this.school && this.distancePx > S3.from) this.speed = Math.max(this.speed, S2.top + (S3.top - S2.top) * Math.min(1, (this.distancePx - S3.from) / (S3.to - S3.from)));
     }
     const dx = this.speed * dt;
     this.distancePx += dx;

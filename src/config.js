@@ -53,6 +53,7 @@ export const WORLD = {
   speedGain: 0.55,   // px/s added per second flown after the warm-up (top speed ~1.5 min in)
   maxSpeed: 140,
   speed2: { from: 12000, to: 40000, top: 180 },   // (2026-11-18) after maxSpeed, a slow rise by distance to `top` (null = off: top speed 140 as before)
+  speed3: { from: 40000, to: 100000, top: 300 },  // (2026-12-03, Oliver: 'keep ramping up the speed, higher limit') past speed2's top, keep rising to `top`: long flights get too fast to fly for ever (null = off: 180 as before). The gap model (STORMS.model) still keeps every gap within its reference player's reach
   warmup: 1500,      // m: no speed-up or narrowing gaps before the first airport
   pxPerMetre: 1,     // distance shown = px scrolled / this
 };
