@@ -2,7 +2,7 @@
 import { pilotLost } from './recoverfirst.js';
 import { treeBook } from './groves.js';
 import { landingText, landingCount } from './landlog.js';
-import { lastFirst, NAME_WORDS, pilotName, firstNameShapeOk, randomTag, getPilot, savePilot, leaderboard, getCode, ensureCode, pilotLogin, outboxSize, onlineOff, namesOpen } from './online.js';
+import { lastFirst, NAME_WORDS, pilotName, firstNameShapeOk, randomTag, getPilot, savePilot, leaderboard, getCode, ensureCode, pilotLogin, outboxSize, onlineOff, namesOpen, deleteMyPilot } from './online.js';
 import { writeSave, stashSave } from './save.js';
 import { showSheet } from './sheet.js';
 import { MISSIONS } from './missions.js';
@@ -73,6 +73,7 @@ export class PilotScreens {
       $('pCode').textContent = '...'; await ensureCode(true); this.renderCode();
     };
     $('lGo').onclick = () => this.login();
+    $('pDelete').onclick = () => this.deletePilot();
   }
 
   async renderCode() {
@@ -94,6 +95,17 @@ export class PilotScreens {
     if (!code || (this.save.seenTips || []).includes('*') || (this.save.seenTips || []).includes('code-sheet')) return;
     this.save.seenTips = [...(this.save.seenTips || []), 'code-sheet']; writeSave(this.save);
     showCodeSheet(code, () => this.markCodeSeen());
+  }
+
+  // Delete my pilot (2026-12-01): everything online goes; the game on this device stays.
+  async deletePilot() {
+    const p = getPilot();
+    if (!p || !confirm(`Delete ${pilotName(p)}? This removes the name, pilot code, online save and leaderboard flights for good. Your game on this device stays.`)) return;
+    $('pDelMsg').textContent = 'Deleting...';
+    if (!(await deleteMyPilot())) { $('pDelMsg').textContent = 'No internet right now. Try again soon!'; return; }
+    this.save.pilotNamed = false; this.save.codeSeen = false; writeSave(this.save);
+    alert('Your pilot is deleted.');
+    location.reload();
   }
 
   async login() {
@@ -132,6 +144,7 @@ export class PilotScreens {
     if (lost) { $('pEdit').hidden = true; $('pLogin').hidden = false; if (!$('lFirst').value) $('lFirst').value = lastFirst(); }
     $('pHave').hidden = lost; $('pName').hidden = lost;   // (the name line would read '... the ... 11': a draft with a random number)
     $('pOffNote').hidden = !off || names;
+    $('pDelete').hidden = off || lost || !getPilot();
     if (off) for (const id of names ? ['pCodeBox', 'pHave', 'pLogin'] : ['pName', 'pEdit', 'pChange', 'pCodeBox', 'pHave', 'pLogin']) $(id).hidden = true;
   }
 

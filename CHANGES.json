@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-07-delete-pilot",
+    "version": "0.80.2",
+    "date": "2026-12-07",
+    "level": "minor",
+    "notes": [
+      "You can now delete your pilot on the PILOT screen. Your name, code and online save are removed, and your game stays on this device."
+    ]
+  },
+  {
     "id": "2026-12-03-faster-long-flights",
     "version": "0.80.1",
     "date": "2026-12-03",

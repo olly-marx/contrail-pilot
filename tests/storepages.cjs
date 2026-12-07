@@ -17,7 +17,7 @@ for (const p of ['privacy.html', 'support.html']) {
 const priv = fs.readFileSync(path.join(root, 'privacy.html'), 'utf8');
 check(/pilot name/i.test(priv) && /saved game/i.test(priv) && /[Ff]light results/.test(priv) && /no adverts, no analytics/i.test(priv), '4. the privacy page names the data sent and says no adverts or analytics');
 // The server calls the game makes (src/*.js rpc names): the page was written against this list on 2026-11-25. A new one means: read the page again, then add it here.
-const KNOWN = ['get_save', 'has_pilot_code', 'leaderboard', 'my_player', 'pilot_login', 'put_save', 'send_flights', 'set_pilot_code'];
+const KNOWN = ['delete_my_pilot', 'get_save', 'has_pilot_code', 'leaderboard', 'my_player', 'pilot_login', 'put_save', 'send_flights', 'set_pilot_code'];
 const calls = new Set(); for (const f of fs.readdirSync(path.join(root, 'src'))) if (f.endsWith('.js')) for (const m of fs.readFileSync(path.join(root, 'src', f), 'utf8').matchAll(/rpc\('([a-z_]+)'/g)) calls.add(m[1]);
 const fresh = [...calls].filter(c => !KNOWN.includes(c));
 check(!fresh.length, `4. server calls not reviewed against privacy.html: ${fresh.join(', ')}`);

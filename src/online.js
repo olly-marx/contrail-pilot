@@ -201,6 +201,22 @@ export async function leaderboard(board, period) {
 // A named pilot's save is kept online: uploaded whenever it changed (every 30 s, and soon after a
 // flight); on opening the game the newer copy wins (this device's unsent changes count as newer).
 // The pilot code (4 words + a number) brings the pilot and its save to any other device.
+// "Delete my pilot" (PILOT screen, 2026-12-01; Apple 5.1.1(v)): the database removes this pilot's name, code, online save,
+// flights and every device joined to it (delete_my_pilot, 20261201120000_delete_my_pilot.sql). This device then forgets the
+// pilot and its account; the game saved on this device stays. Returns true when the pilot is gone.
+export async function deleteMyPilot() {
+  if (noOnline()) return false;
+  try {
+    await session();
+    const c = db(), { error } = await c.rpc('delete_my_pilot');
+    if (error) return false;
+    try { await c.auth.signOut({ scope: 'local' }); } catch (e) { /* the account is already gone */ }
+    for (const k of [PILOT_KEY, CODE_KEY, OUTBOX_KEY, SYNC_KEY, FIRST_KEY, RECOVER_KEY, NOTE_KEY, 'contrailPilot.auth']) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 export const getCode = () => read(CODE_KEY, null);
 // The pilot code: five name words and a number (24^5 x 90, about 716 million; four words until 2026-11-19), from the
 // browser's cryptographic random numbers (Math.random is predictable). Older four-word codes keep working.
