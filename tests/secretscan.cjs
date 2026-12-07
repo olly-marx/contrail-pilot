@@ -12,6 +12,8 @@ const ALLOW = [
   { file: 'tests/onlinesave.cjs', code: 'puffin puffin puffin puffin 11' },
   { file: 'tests/pilotcode.cjs', code: 'owl fox hare cloud 42' },
   { file: 'supabase/tests/names_login.sql', code: 'swift otter comet hare 31' },   // fake (2026-11-19, the per-device login limit test)
+  { file: 'supabase/tests/delete_pilot.sql', code: 'comet robin hare swift 42' },   // fake (2026-12-07, delete_my_pilot test)
+  { file: 'tests/deletepilot.cjs', code: 'comet robin hare swift 42' },   // fake (2026-12-07, delete my pilot browser test)
 ];
 const NAMES = [['l', 'ola'].join('')];   // the tester's first name, built from parts so that this file does not hold it
 const fails = [], check = (c, m) => { if (!c) fails.push(m); };
