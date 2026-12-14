@@ -1,5 +1,5 @@
 # The phone apps, built from the SAME commit the web deploy just published (Oliver, 2026-11-20: web, iOS and Android "should all ship together"):
-#   ios      GitHub's Mac runner builds the iPhone app and sends it to TestFlight (internal testers only; no store release, no review).
+#   ios      GitHub's Mac runner builds the iPhone app and sends it to TestFlight (internal group "Family" and external group "Pre-beta" after Beta App Review; no store release).
 #   android  a Linux runner builds the Android app (a debug build, kept 14 days as an artifact) until the Play upload key exists; then it uploads to internal testing.
 # When: after "Test and deploy" SUCCEEDS on main (so an app is never built from a commit whose tests failed or that is not live), on a push to app/** (trying
 # the app alone), or by hand.
@@ -88,7 +88,7 @@ jobs:
             <key>teamID</key><string>$TEAM_ID</string>
             <key>signingStyle</key><string>automatic</string>
             <key>manageAppVersionAndBuildNumber</key><false/>
-            <key>testFlightInternalTestingOnly</key><true/>
+            <key>testFlightInternalTestingOnly</key><false/>
           </dict></plist>
           EOF
           xcodebuild -exportArchive \
