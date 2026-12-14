@@ -31,7 +31,7 @@ jobs:
   testflight:
     # after a deploy: only a SUCCESSFUL main run (a failed or cancelled test never ships an app)
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
-    runs-on: macos-26
+    runs-on: xcode-27   # Xcode 27 + iOS 27 SDK: required for uploads from April 2027 (ITMS-90725); macos-26 has Xcode 26.6 only
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
