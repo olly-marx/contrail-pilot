@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-15-beta-welcome",
+    "version": "0.81.0",
+    "date": "2026-12-15",
+    "level": "minor",
+    "notes": [
+      "The first beta: the game now counts its versions from Beta 0.1.0.",
+      "New players get a short welcome: the plane flies round the globe, Captain Contrail says hello, and you choose where in the world you start on a turning globe."
+    ]
+  },
+  {
     "id": "2026-12-07-delete-pilot",
     "version": "0.80.2",
     "date": "2026-12-07",

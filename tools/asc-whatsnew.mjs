@@ -1,16 +1,26 @@
 // TESTFLIGHT 'WHAT TO TEST' (0.79.0; Oliver, 2026-11-24: 'fit in all those random details ... so that when we start beta testing, it looks pretty legit'): after the upload,
-// write the build's What to Test (en-GB) from the top entry of CHANGES.json, so each TestFlight build tells testers what is new. It waits for App Store Connect to list the
+// write the build's What to Test (en-GB): the beta welcome (WELCOME) first, then the top entry of CHANGES.json as what is new in this build. It waits for App Store Connect to list the
 // build (up to WAIT_S), then creates or updates the betaBuildLocalization. Never fails the job (a missing note is not worth a failed build): it logs and exits 0.
 //   node tools/asc-whatsnew.mjs <buildNumber>      env ASC_KEY_PATH, ASC_KEY_ID, ASC_ISSUER_ID; APP_ID (default the Contrail Pilot app); DRY=1 prints the text only
 // The text is the pure function whatsNew (tests/ascwhatsnew.cjs).
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import { shownVersion } from '../src/version.js';
 
 export const APP = '6837214051', LOCALE = 'en-GB', WAIT_S = 900, MAX_CHARS = 4000;
-// The top CHANGES.json entry as What to Test: a line naming the version, each note as a bullet, and the feedback ask.
+// THE BETA WELCOME (Oliver, 2026-12-15: a first-time tester saw a changelog "but it's the first time there is ever a version"). TestFlight shows
+// the same What to Test to a new tester and to one who is upgrading, so it LEADS with the welcome and what to try; the newest CHANGES.json
+// entry follows as a short 'New in this build' list for the testers who already play; then the feedback ask.
+export const WELCOME = [
+  'Welcome to the Contrail Pilot beta!',
+  'Fly round the world, dodge the storms and help nature grow back below you. Things to try:',
+  '- Choose where in the world you start, and fly your first flights with Captain Contrail.',
+  '- Land at new cities, plant trees, and upgrade your plane in the HANGAR.',
+  '- Take on missions and see how far round the Earth you can fly.',
+];
 export function whatsNew(changes) {
   const top = (changes || [])[0]; if (!top) return '';
-  const text = [`Version ${top.version}: what is new`, ...(top.notes || []).map(n => `- ${n}`), '', 'Something wrong or confusing? Take a screenshot and send it with TestFlight feedback.'].join('\n');
+  const text = [...WELCOME, '', `New in this build (${shownVersion(top.version)}):`, ...(top.notes || []).map(n => `- ${n}`), '', 'Something wrong or confusing? Take a screenshot and send it with TestFlight feedback.'].join('\n');
   return text.length <= MAX_CHARS ? text : `${text.slice(0, MAX_CHARS - 1)}…`;
 }
 

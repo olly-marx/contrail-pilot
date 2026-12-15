@@ -7,8 +7,9 @@ android {
         applicationId "com.olivermarx.flightgame"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // CI passes the build number and the beta number (src/version.js SHOWN_VERSION): -PcpVersionCode=<run> -PcpVersionName="Beta 0.1.0"
+        versionCode((project.findProperty('cpVersionCode') ?: '1') as Integer)
+        versionName(project.findProperty('cpVersionName') ?: "1.0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

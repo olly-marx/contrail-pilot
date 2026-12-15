@@ -8,7 +8,8 @@
 //   A  sed -i "s/if (line + 1 < LINES.length) say(line + 1); else finish();/if (line + 1 < LINES.length) say(line + 1);/" src/intro.js   -> "A: the last button opens the start choice"
 //   B  sed -i "s/save.introSeen = true; //" src/intro.js                                         -> "B: no intro after a reload"
 //   C  sed -i "s/|| !navigator.webdriver ||/|| true ||/" src/intro.js                             -> "C: automation gets the start choice first"
-//   D  sed -i "s/!(save.areas \&\& save.areas.length) \&\& //" src/intro.js                      -> "D: a player with a start area"
+//   (D has no plant in src/intro.js: the intro is only asked for from the start choice (src/ui.js askStart), which a save with a start area
+//    never reaches, so removing introDue's own areas check changes nothing; measured 2026-12-15.)
 // Run: python3 -m http.server 8000 & node tests/intro.cjs
 const { chromium } = require('playwright-core');
 const { ready } = require('./lib/ready.js');
@@ -46,7 +47,7 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
       if (t && !lines.includes(t)) lines.push(t);
     }
     check(lines.some(t => /Captain Contrail/.test(t)) && lines.some(t => /where in the world/.test(t)), `A: the Captain's lines read whole (${lines.length})`);
-    await p.waitForSelector('#startChoice', { timeout: 3000 }).catch(() => {});
+    await p.waitForSelector('#startChoice', { timeout: 3000 }).catch(() => {}); await p.waitForSelector('#intro', { state: 'detached', timeout: 2000 }).catch(() => {});
     check(!(await p.$('#intro')) && await shown(p, '#startChoice'), 'A: the last button opens the start choice');
     check((await inked(p, '#startChoice .scglobe')) > 5000, 'A: the start choice has its globe');
     await p.click('[data-area="easia"]').catch(() => {}); await p.waitForTimeout(1500);
@@ -60,7 +61,7 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
     const p = await page(true);
     await p.waitForSelector('#intro .skip', { timeout: 10000 }).catch(() => {});
     await p.click('#intro .skip').catch(() => {});
-    await p.waitForSelector('#startChoice', { timeout: 3000 }).catch(() => {});
+    await p.waitForSelector('#startChoice', { timeout: 3000 }).catch(() => {}); await p.waitForSelector('#intro', { state: 'detached', timeout: 2000 }).catch(() => {});
     check(!(await p.$('#intro')) && await shown(p, '#startChoice'), 'B: SKIP goes straight to the start choice');
     await p.reload(); await ready(p); await p.waitForTimeout(1200);
     check(!(await p.$('#intro')) && await shown(p, '#startChoice'), 'B: no intro after a reload');
@@ -78,11 +79,11 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
     const p = await page(true);
     await p.waitForSelector('#startChoice', { timeout: 10000 }).catch(() => {});
     if (await p.$('#intro .skip')) await p.click('#intro .skip');
-    await p.waitForSelector('#startChoice', { timeout: 3000 }).catch(() => {});
+    await p.waitForSelector('#startChoice', { timeout: 3000 }).catch(() => {}); await p.waitForSelector('#intro', { state: 'detached', timeout: 2000 }).catch(() => {});
     await p.click('[data-area="weurope"]').catch(() => {}); await p.click('[data-city="LONDON"]').catch(() => {});
     await p.evaluate(() => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/contrailPilot\.v2$/.test(k)) { const s = JSON.parse(localStorage.getItem(k)); s.introSeen = false; localStorage.setItem(k, JSON.stringify(s)); } } });
     await p.reload(); await ready(p); await p.waitForTimeout(1200);
-    check(!(await p.$('#intro')), 'D: a player with a start area never sees the intro');
+    check(!(await p.$('#intro')) && !(await shown(p, '#startChoice')), 'D: a player with a start area never sees the intro (nor the start choice)');
     await p.context().close();
   }
   await b.close();

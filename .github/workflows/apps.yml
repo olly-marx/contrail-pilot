@@ -142,7 +142,9 @@ jobs:
       - name: Build (debug; the release build waits for the Play upload key)
         run: |
           V=$(sed -n "s/.*VERSION = '\([^']*\)'.*/\1/p" src/version.js)
-          cd native/android && ./gradlew --no-daemon -q assembleDebug
+          SHOWN=$(node --input-type=module -e "import('./src/version.js').then(m => console.log(m.SHOWN_VERSION))")
+          echo "version $V shown as $SHOWN build ${{ github.run_number }}"
+          cd native/android && ./gradlew --no-daemon -q assembleDebug -PcpVersionCode="${{ github.run_number }}" -PcpVersionName="$SHOWN"
           mv app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/contrail-pilot-$V-${{ github.run_number }}-debug.apk"
       - uses: actions/upload-artifact@v4
         with:

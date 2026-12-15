@@ -79,8 +79,9 @@ export function playIntro(save, store = () => {}) {
     const finish = () => {
       if (ended) return; ended = true; cancelAnimationFrame(raf); clearInterval(typing);
       save.introSeen = true; try { store(save); } catch (e) { /* the save is written again after the start choice */ }
-      el.style.transition = 'opacity 0.35s ease'; el.style.opacity = '0';
-      setTimeout(() => { el.remove(); done(); }, reduce ? 0 : 350);
+      el.style.transition = 'opacity 0.35s ease'; el.style.opacity = '0'; el.style.pointerEvents = 'none';
+      done();   // the start choice opens now, under the fading intro, so the menu behind never shows between them
+      setTimeout(() => el.remove(), reduce ? 0 : 350);
     };
     $('.skip').onclick = finish;
     // The clock starts once the loading screen (src/loader.js) has gone, so the fly-round is seen whole.

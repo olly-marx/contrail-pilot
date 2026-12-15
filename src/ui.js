@@ -1,12 +1,13 @@
 import { FEATURES, km, CLIMATE, FOREST, kNum } from './config.js';
 import { estimate } from './capability.js';
 import { upcoming as crossingsUpcoming, pickCrossing } from './crossings.js';
-import { VERSION } from './version.js';
+import { SHOWN_VERSION } from './version.js';
 import { choices, city, EARTH_KM, linksFor, schoolSave } from './route.js';
 import { routeFor, setGoto, clearGoto, arrivedGoto, gotoTarget, gotoHops, migrateAim, steerOf, activeMission, routeMode, stayLandLeft } from './aim.js';
 import { headingWord } from './network.js';
 import { AREAS, unlockedAreas, REGIONS, regionsOpen, opensName as regionOpensName, areaOf } from './areas.js';
 import { needsStartChoice, chooseStart, applyStart } from './startchoice.js';
+import { introDue, playIntro } from './intro.js';
 import { available as crossingsNow, readiness, moreToCome, laterEra } from './crossings.js';
 import { SEASON } from './season.js';
 // Season 2 debug (?s2unlock=1, preview only): every available crossing can be flown, skipping the offer gates (M3 tryout).
@@ -145,7 +146,7 @@ export class UI {
     $('hGoTop').onclick = () => { if (this.fleet.paying) this.fleet.endPayoff(); this.startFromHangar(); };
     $('howBtn').onclick = () => { $('how').hidden = false; };
     $('howClose').onclick = () => { $('how').hidden = true; };
-    $('aboutBtn').onclick = () => { $('aboutVersion').textContent = `Contrail Pilot v${VERSION}`; $('about').hidden = false; };
+    $('aboutBtn').onclick = () => { $('aboutVersion').textContent = `Contrail Pilot ${SHOWN_VERSION}`; $('about').hidden = false; };
     $('aboutClose').onclick = () => { $('about').hidden = true; };
     // Tap anywhere on the results while it is revealing to skip to the end.
     $('results').addEventListener('pointerdown', () => { this.skipReveal = true; }, true);
@@ -250,7 +251,7 @@ export class UI {
 
   // ONE start choice at a time (src/startchoice.js): the menu and START may both ask; they share the same screen.
   askStart() {
-    return this.startAsked || (this.startAsked = chooseStart().then(c => { applyStart(this.save, c); if (!this.save.tutorialDone && !(this.save.flights > 0)) this.save.school2 = true;   /* a brand-new player gets the School board's tab holds (src/lessons.js) */ writeSave(this.save); this.startAsked = null; this.renderJourney();
+    return this.startAsked || (this.startAsked = (introDue(this.save) ? playIntro(this.save, writeSave) : Promise.resolve()).then(chooseStart).then(c => {   /* a brand-new player sees the intro first (src/intro.js) */ applyStart(this.save, c); if (!this.save.tutorialDone && !(this.save.flights > 0)) this.save.school2 = true;   /* a brand-new player gets the School board's tab holds (src/lessons.js) */ writeSave(this.save); this.startAsked = null; this.renderJourney();
       // The menu's backdrop was built before the choice (it showed LONDON behind a Johannesburg start): rebuild it at the new home.
       const g = typeof window !== 'undefined' && window.game && window.game.scene && window.game.scene.getScene('game');
       if (g && g.sys && g.sys.isActive() && g.state === 'idle') g.scene.restart(); }));
@@ -372,7 +373,7 @@ export class UI {
     const m = $('gearSoundMsg'); if (!m) return;
     if (this.save.muted) m.innerHTML = 'Sound is OFF. Tap SOUND.';
     else { sfx.tick(); setTimeout(() => sfx.medal(), 350); m.innerHTML = 'Did you hear it? No?<br>Turn up your device, or<br>unmute this tab.'; }
-    m.innerHTML += `<br>This game is ${VERSION}`;
+    m.innerHTML += `<br>This game is ${SHOWN_VERSION}`;
   }
 
   // ---- keeping the save safe (the user lost a 260-flight save, 2026-11-05; src/save.js, src/online.js) ----

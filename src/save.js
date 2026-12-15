@@ -29,6 +29,7 @@ const DEFAULTS = {
   seenTips: [],        // first-time tips already shown
   dayNightSeen: {},    // dusk/dawn -> how many times the day/night banner has shown (it stops after DAYNIGHT.bannerTimes)
   tutorialDone: false,
+  introSeen: false,    // the first-launch intro (src/intro.js) has played or been skipped
   freeUpgrade: false,  // true after the first landing until the free upgrade is picked
   freeGiven: false,
   landings: 0,
